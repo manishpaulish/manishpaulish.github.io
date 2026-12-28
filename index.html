@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manish Paul</title>
+<meta name="claude:search" content="Personal website of a student working on quantitative research and low-latency C++. Full-screen WebGL hero with a live 3D order book landscape behind a giant name, a pinned horizontal gallery of projects with headline numbers, a scroll-driven overfitting chart, latency visuals, experience and contact. Bold ultramarine, paper white and coral, in the style of an award-winning portfolio site.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#2424dd;--deep:#14148f;--paper:#f2f1eb;--ink:#0d0d1c;--coral:#ff5533;--sky:#c9cfff;--disp:"Archivo","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-family:var(--disp);font-variation-settings:"wdth" 125;font-weight:800;line-height:.92;letter-spacing:-.02em}
+a{color:inherit}::selection{background:var(--coral);color:#fff}
+.band{padding:clamp(56px,9vw,150px) max(5vw,18px)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<style>
+#pre{position:fixed;inset:0;z-index:100;background:var(--ink);color:var(--paper);display:flex;align-items:flex-end;justify-content:space-between;padding:max(5vw,18px);animation:preout .01s 3.2s forwards}
+#pre b{font:800 clamp(80px,22vw,300px)/.8 var(--disp);font-variation-settings:"wdth" 125;font-variant-numeric:tabular-nums}
+#pre span{font-size:16px;opacity:.7;padding-bottom:1.2em}
+@keyframes preout{to{transform:translateY(-100%);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#pre{display:none}}
+#cur{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--coral);pointer-events:none;z-index:95;transition:width .25s,height .25s,margin .25s;display:none}
+#cur.big{width:64px;height:64px;margin:-32px 0 0 -32px;opacity:.9}
+@media (pointer:fine){#cur{display:block}}
+</style>
+<div id="pre" aria-hidden="true"><span>Loading the order book</span><b id="pren">000</b></div>
+<div id="cur" aria-hidden="true"></div>
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:22px;padding:16px max(5vw,18px);color:#fff;mix-blend-mode:difference}
+nav .logo{font:800 22px var(--disp);font-variation-settings:"wdth" 125;text-decoration:none;margin-right:auto}
+nav .l{display:flex;gap:20px}
+nav .l a{text-decoration:none;font-size:15px;padding:12px 0;position:relative}
+nav .l a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s}
+nav .l a:hover::after,nav .l a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+nav .clk{font-size:14px;opacity:.8;white-space:nowrap}
+@media(max-width:640px){nav .clk,nav .l a.o{display:none}}
+</style>
+<nav>
+  <a class="logo" href="#top" data-go>MP</a>
+  <div class="l"><a href="#work" data-go>Work</a><a href="#lab" data-go class="o">Lab</a><a href="#exp" data-go class="o">Experience</a><a href="#contact" data-go>Contact</a></div>
+  <span class="clk" id="clk">Kharagpur</span>
+</nav>
+
+<style>
+#top{position:relative;height:100svh;min-height:560px;background:var(--blue);color:#fff;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top .fade{position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,var(--blue),rgba(36,36,221,0));pointer-events:none}
+#top .meta{position:absolute;top:86px;left:max(5vw,18px);right:max(5vw,18px);display:flex;justify-content:space-between;gap:24px;font-size:16px;line-height:1.35}
+#top .meta p{margin:0;max-width:19em}
+#top .meta .live{display:flex;gap:8px;align-items:center;white-space:nowrap}
+#top .meta .live i{width:9px;height:9px;border-radius:50%;background:var(--coral);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+#name{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(18px,4vh,44px);font-size:18vw;color:#fff}
+#name .ln{display:block;width:max-content;max-width:none;overflow:hidden;white-space:nowrap;line-height:.84;padding-top:.04em}
+#name .ch{display:inline-block}
+#top .cap{position:absolute;right:max(5vw,18px);bottom:calc(clamp(18px,4vh,44px) + 2px);font-size:13px;max-width:15em;text-align:right;color:var(--sky);line-height:1.35}
+@media(max-width:700px){#top .meta{flex-direction:column}#top .cap{display:none}}
+</style>
+<header id="top">
+  <canvas id="gl" aria-label="Live 3D order book: liquidity at each price level drifting back in time, bids pale blue, asks coral"></canvas>
+  <div class="fade"></div>
+  <div class="meta">
+    <p>Quant research and low-latency C++. Third year at IIT Kharagpur.</p>
+    <p class="live"><i></i>Open to 2027 internships</p>
+  </div>
+  <h1 id="name"><span class="ln">Manish</span><span class="ln">Paul</span></h1>
+  <p class="cap">Behind the name: a simulated order book, liquidity by price drifting back through time.</p>
+</header>
+
+<style>
+.mq{background:var(--coral);color:var(--ink);overflow:hidden;padding:20px 0;border-block:2px solid var(--ink)}
+.mq .t{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq span{font:700 clamp(22px,3vw,38px)/1 var(--disp);font-variation-settings:"wdth" 110;white-space:nowrap;padding-right:.9em;display:flex;align-items:center;gap:.9em}
+.mq span::after{content:"";width:.42em;height:.42em;background:var(--ink);transform:rotate(45deg)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-label="Headline results"><div class="t" id="mq"></div></div>
+
+<style>
+#about{background:var(--paper)}
+#about .big{font:700 clamp(34px,5.6vw,92px)/1.02 var(--disp);font-variation-settings:"wdth" 100;letter-spacing:-.025em;max-width:15em;margin:0}
+#about .big .w{display:inline-block}
+#about .big em{font-style:normal;color:var(--blue)}
+#about .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(40px,6vw,90px);border-top:2px solid var(--ink);padding-top:22px}
+#about .row b{display:block;font:800 clamp(40px,5vw,72px)/1 var(--disp);font-variation-settings:"wdth" 125;color:var(--blue);font-variant-numeric:tabular-nums}
+#about .row span{display:block;margin-top:8px;font-size:16px;max-width:17em}
+@media(max-width:700px){#about .row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="about" class="band">
+  <p class="big" id="manifesto">Most backtests are lying. I build things to find out <em>which edges survive costs and fresh data,</em> and then I make the code fast enough to trade them.</p>
+  <div class="row">
+    <div><b data-n>8</b><span>quant and systems projects, all public, all with code</span></div>
+    <div><b data-n>1,000+</b><span>teams beaten to the final six at the IICPC Trading Hackathon</span></div>
+    <div><b data-n>1641</b><span>peak Codeforces rating, Expert</span></div>
+  </div>
+</section>
+
+<style>
+#work{background:var(--ink);color:var(--paper);overflow:hidden}
+#work .track{display:flex;flex-direction:column}
+.pn{padding:clamp(40px,6vw,80px) max(5vw,18px);display:grid;grid-template-columns:minmax(0,1fr);gap:22px;border-top:1px solid rgba(255,255,255,.12)}
+.pn.intro h2{font-size:clamp(56px,10vw,170px)}
+.pn.intro p{font-size:clamp(18px,1.6vw,22px);max-width:22em;margin:0;opacity:.8}
+.pn .cat{font-size:15px;display:flex;gap:10px;align-items:center;opacity:.85}
+.pn .cat i{width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.pn .fig{font:800 clamp(64px,9vw,150px)/.9 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pn .figl{font-size:16px;max-width:22em;opacity:.8;margin-top:-6px}
+.pn h3{font-size:clamp(26px,2.6vw,40px);font-variation-settings:"wdth" 100;line-height:1}
+.pn p{margin:0;max-width:34em;opacity:.85}
+.pn .go{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;font-weight:600;width:max-content;transition:background .3s,color .3s}
+.pn .go:hover,.pn .go:focus-visible{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.pn svg{width:min(100%,360px);height:auto;color:inherit;overflow:visible}
+.pn.blue{background:var(--blue);color:#fff}.pn.paper{background:var(--paper);color:var(--ink)}
+.pn .body{display:grid;gap:18px;align-content:start}
+.pn .viz{align-self:center}
+@media(min-width:900px){
+ #work.h .track{flex-direction:row;width:max-content;height:100svh}
+ #work.h .pn{width:min(86vw,1180px);height:100svh;border-top:0;border-left:1px solid rgba(255,255,255,.12);grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-content:center;padding-top:100px}
+ #work.h .pn.intro{width:min(70vw,900px);grid-template-columns:minmax(0,1fr)}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{transform-origin:100px 100px;animation:spin 6s linear infinite}
+</style>
+<section id="work"><div class="track" id="track">
+  <div class="pn intro"><div class="body"><h2>Selected work</h2><p>Eight projects, each with the one number that matters. Research first, then the C++ that would run it.</p></div></div>
+</div></section>
+
+<style>
+#lab{background:var(--paper)}
+#lab h2{font-size:clamp(44px,7.4vw,124px);max-width:9em}
+#lab .k{font-size:clamp(18px,1.6vw,22px);max-width:30em;margin:24px 0 0}
+.of{margin-top:clamp(40px,6vw,84px);display:grid;gap:clamp(30px,4vw,56px)}
+.of h3{font:600 18px "Inter Tight",system-ui,sans-serif;margin-bottom:14px;letter-spacing:0}
+.br{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+.br span{font-size:15px}
+.br div{position:relative;height:clamp(46px,6vw,78px)}
+.br i{position:absolute;inset:0 auto 0 0;background:var(--blue);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;color:#fff;font:800 clamp(22px,3vw,40px) var(--disp);font-style:normal;font-variation-settings:"wdth" 125;min-width:max-content;white-space:nowrap}
+.br i.bad{background:var(--coral);color:var(--ink)}.br i.ok{background:var(--ink)}
+.of small{font-size:14px;opacity:.7}
+@media(max-width:560px){.br{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lab" class="band">
+  <h2>The best backtest was the worst bet</h2>
+  <p class="k">On NSE stocks, the blend that scored highest in-sample kept almost nothing on held-out years. Plain 12-1 momentum looked modest and held up after costs.</p>
+  <div class="of" id="of"></div>
+</section>
+
+<style>
+#fast{background:var(--blue);color:#fff}
+#fast .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,100px);align-items:end}
+#fast .huge{font:800 clamp(110px,20vw,330px)/.8 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:-.04em}
+#fast p{font-size:clamp(19px,1.8vw,26px);line-height:1.35;max-width:20em;margin:0}
+.ruler{margin-top:clamp(40px,6vw,80px);position:relative;height:70px;border-bottom:2px solid #fff}
+.ruler .tk{position:absolute;bottom:0;width:2px;height:18px;background:#fff}
+.ruler .tk span{position:absolute;top:24px;left:0;transform:translateX(-50%);font-size:14px;white-space:nowrap;color:var(--sky)}
+.ruler .ph{position:absolute;bottom:-9px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--coral);animation:light 2.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes light{0%{left:0}70%,100%{left:100%}}
+.cmp{margin-top:clamp(70px,9vw,140px);display:grid;gap:14px}
+.cmp h3{font-size:clamp(28px,3.4vw,52px);font-variation-settings:"wdth" 100;line-height:1;max-width:16em}
+.cb{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:center}
+.cb span{font-size:15px;color:var(--sky)}
+.cb i{display:block;height:34px;background:var(--coral)}
+.cb i.n{background:#fff;width:1.2%;min-width:3px}
+.cb b{font:800 20px var(--disp);font-variation-settings:"wdth" 110}
+@media(max-width:760px){#fast .g{grid-template-columns:minmax(0,1fr)}.cb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="fast" class="band">
+  <div class="g">
+    <div class="huge" data-n>6 ns</div>
+    <p>That is how long my order book takes to add an order at a depth of 50,000. In that time, light travels 1.8 metres.</p>
+  </div>
+  <div class="ruler" aria-label="Distance light travels in 6 nanoseconds" id="ruler"><i class="ph"></i></div>
+  <div class="cmp">
+    <h3>A naive benchmark said 39 µs. The honest p99 was 3.23 ms, about 83 times worse.</h3>
+    <div class="cb"><span>Naive, closed loop</span><div><i class="n"></i></div></div>
+    <div class="cb"><span>Honest, open loop</span><div><i style="width:100%"></i></div></div>
+    <p style="font-size:15px;color:var(--sky);margin-top:6px">From our IICPC benchmarking platform, which corrects for coordinated omission. Bars to scale.</p>
+  </div>
+</section>
+
+<style>
+#exp{background:var(--paper)}
+#exp h2{font-size:clamp(44px,7vw,120px);margin-bottom:clamp(30px,4vw,60px)}
+.xr{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:8px 40px;padding:28px 0;border-top:2px solid var(--ink);overflow:hidden;isolation:isolate}
+.xr:last-child{border-bottom:2px solid var(--ink)}
+.xr::before{content:"";position:absolute;inset:0 -5vw;background:var(--blue);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.xr:hover::before{transform:scaleY(1)}.xr:hover{color:#fff}
+.xr h3{font-size:clamp(30px,4.6vw,72px);font-variation-settings:"wdth" 112}
+.xr .w{font-size:15px;margin-top:10px;opacity:.75}
+.xr p{margin:0;align-self:center;max-width:30em}
+@media(max-width:760px){.xr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="exp" class="band">
+  <h2>Experience</h2>
+  <div id="xr"></div>
+</section>
+
+<style>
+#hon{background:var(--coral);color:var(--ink)}
+#hon .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#hon b{display:block;font:800 clamp(38px,5.4vw,90px)/.9 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:-.02em}
+#hon span{display:block;margin-top:14px;font-size:17px;max-width:16em}
+#hon .also{margin-top:clamp(40px,6vw,80px);padding-top:22px;border-top:2px solid var(--ink);max-width:62em}
+#hon .also a{font-weight:600;text-underline-offset:4px}
+@media(max-width:760px){#hon .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hon" class="band">
+  <div class="g">
+    <div><b>Finalist</b><span>IICPC Summer Trading Hackathon 2026, top 6 of 1,000+ teams</span></div>
+    <div><b>Semi&#8209;finalist</b><span>AMS Ascent, sponsored by Jane Street</span></div>
+    <div><b>Expert</b><span>Codeforces, maximum rating 1641</span></div>
+  </div>
+  <p class="also">Also: a <a href="https://github.com/manishpaulish/seismic-benchmark">benchmark of finite differences against PINNs and Fourier neural operators</a> for seismic wavefields (the neural solvers mostly lose), and fixes sent to open-source projects including TensorFlow, OpenCV, xDSL and ACTS.</p>
+</section>
+
+<style>
+#contact{background:var(--blue);color:#fff;overflow:hidden}
+#contact h2{font-size:clamp(40px,6.4vw,108px);max-width:12em}
+#contact p{font-size:clamp(18px,1.6vw,22px);color:var(--sky);max-width:30em;margin:26px 0 0}
+#contact .mail{display:inline-block;margin-top:clamp(30px,4vw,56px);font:800 clamp(22px,3.6vw,58px)/1.1 var(--disp);font-variation-settings:"wdth" 100;text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(var(--coral),var(--coral)) 0 100%/0 4px no-repeat;transition:background-size .4s}
+#contact .mail:hover,#contact .mail:focus-visible{background-size:100% 4px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btns a,.btns button{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;border:1.5px solid #fff;background:none;color:#fff;font:600 16px "Inter Tight",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .3s,color .3s}
+.btns .m{background:#fff;color:var(--blue)}
+.btns a:hover,.btns button:hover,.btns a:focus-visible,.btns button:focus-visible{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.foot{margin-top:clamp(70px,10vw,160px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sky)}
+.out{font:800 23vw/.8 var(--disp);font-variation-settings:"wdth" 125;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.55);white-space:nowrap;margin:clamp(30px,4vw,60px) 0 -4vw -.04em;letter-spacing:-.03em}
+</style>
+<footer id="contact" class="band">
+  <h2>Hiring for quant research, quant dev or trading in 2027?</h2>
+  <p>Remote, on-site or a six-month placement. Email is the fastest way to reach me.</p>
+  <a class="mail" href="mailto:manishpaul.24@kgpian.iitkgp.ac.in">manishpaul.24@kgpian.iitkgp.ac.in</a>
+  <div class="btns">
+    <button class="m mag" id="copy" type="button">Copy email</button>
+    <a class="mag" href="https://github.com/manishpaulish">GitHub</a>
+    <a class="mag" href="https://www.linkedin.com/in/manish-paul-381b72324/">LinkedIn</a>
+  </div>
+  <div class="foot"><span>Manish Paul, IIT Kharagpur, class of 2028</span><span id="clk2"></span></div>
+  <div class="out" aria-hidden="true">Manish Paul</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=window.gsap,ST=window.ScrollTrigger;if(G&&ST)G.registerPlugin(ST);
+
+/* marquee */
+const mqItems=['0.46 held-out Sharpe on NSE momentum','6 ns order add at depth 50,000','32.6M messages a second','Top 6 of 1,000+ teams at IICPC','679,445 order book events','60% to 9% daily turnover','Codeforces Expert'];
+const mqh=mqItems.map(t=>`<span>${esc(t)}</span>`).join('');$('#mq').innerHTML=mqh+mqh;
+
+/* work panels */
+const gh=r=>'https://github.com/manishpaulish/'+r;
+const V={
+ universe:()=>{let s='';for(let r=0;r<6;r++)for(let c=0;c<11;c++){const k=(r*11+c)*37%13;s+=k<3?`<circle cx="${16+c*32}" cy="${16+r*32}" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>`:`<circle cx="${16+c*32}" cy="${16+r*32}" r="9" fill="${k===5?'#ff5533':'currentColor'}"/>`}return `<svg viewBox="0 0 352 192">${s}</svg>`},
+ turnover:()=>`<svg viewBox="0 0 352 220"><rect x="20" y="20" width="130" height="180" fill="currentColor" opacity=".25"/><rect x="200" y="173" width="130" height="27" fill="#ff5533"/><text x="85" y="214" font-size="15" text-anchor="middle" fill="currentColor">before</text><text x="265" y="214" font-size="15" text-anchor="middle" fill="currentColor">after</text></svg>`,
+ queues:()=>{let s='';[7,5,9,4,6].forEach((n,i)=>{for(let k=0;k<n;k++)s+=`<rect x="${150-(i+1)*28}" y="${190-k*18}" width="22" height="14" fill="currentColor" opacity="${1-i*.15}"/>`});[3,8,6,10,5].forEach((n,i)=>{for(let k=0;k<n;k++)s+=`<rect x="${178+i*28}" y="${190-k*18}" width="22" height="14" fill="#ff5533" opacity="${1-i*.15}"/>`});return `<svg viewBox="0 0 352 210">${s}<line x1="164" y1="0" x2="164" y2="206" stroke="currentColor" stroke-width="2"/></svg>`},
+ signature:()=>{let d='';for(let i=0;i<=60;i++){const x=20+i*5.4,y=200-45*(1+3*Math.exp(-i/8));d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return `<svg viewBox="0 0 352 220"><line x1="20" y1="200" x2="340" y2="200" stroke="currentColor" opacity=".4"/><path d="${d}" fill="none" stroke="#ff5533" stroke-width="4"/><line x1="20" y1="155" x2="340" y2="155" stroke="currentColor" stroke-dasharray="6 6" opacity=".6"/></svg>`},
+ bitmap:()=>{let s='';for(let r=0;r<6;r++)for(let c=0;c<12;c++){const on=((r*7+c*3)%5===0)||(r===2&&c===7);s+=`<rect x="${c*29}" y="${r*29}" width="25" height="25" fill="${r===2&&c===7?'#ff5533':'currentColor'}" opacity="${on?1:.15}"/>`}return `<svg viewBox="0 0 348 174">${s}</svg>`},
+ tail:()=>{let s='';const h=[40,120,170,130,80,46,28,18,12,9,7,6,5,5,4,4,3,3,3,6];h.forEach((v,i)=>s+=`<rect x="${i*17}" y="${190-v}" width="13" height="${v}" fill="${i>=15?'#ff5533':'currentColor'}"/>`);return `<svg viewBox="0 0 340 200">${s}</svg>`},
+ ring:()=>{let s='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,b=(i+.8)/16*Math.PI*2;const p=(r,t)=>(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1);s+=`<path d="M${p(90,a)} A90 90 0 0 1 ${p(90,b)} L${p(58,b)} A58 58 0 0 0 ${p(58,a)}Z" fill="${i<3?'#ff5533':'currentColor'}" opacity="${i<3?1:.3}"/>`}return `<svg viewBox="0 0 200 200" style="width:min(100%,260px)"><g class="spin">${s}</g></svg>`},
+ blocks:()=>{let s='';for(let i=0;i<10;i++)s+=`<rect x="${i*34}" y="60" width="30" height="70" fill="currentColor" opacity="${i<6?1:.18}"/>`;return `<svg viewBox="0 0 340 170">${s}<path d="M207 20 V52 M199 42 L207 52 L215 42" stroke="#ff5533" stroke-width="4" fill="none"/></svg>`}
+};
+const work=[
+ {c:'Research',fig:'0.46',fl:'net Sharpe of 12-1 momentum on held-out 2022 to 2026',t:'Survivorship-free alpha on NSE',p:'A point-in-time universe of the 200 most liquid NSE stocks, rebuilt from 2,700 raw daily bhavcopies including delisted names, priced with Indian costs. Short-term reversal has a strong gross edge that fees erase; today\'s NIFTY 200 list would inflate returns by 4.9% a year.',r:'nse-alpha-research',v:'universe',k:'paper'},
+ {c:'Research',fig:'9%',fl:'daily turnover, down from 60%, after cost-aware partial execution',t:'Cross-sectional alpha on the S&P 500',p:'Delay-1, sector- and dollar-neutral backtests on the 400 most liquid names. The best of 71 configurations, picked on 2005 to 2016 only, held a net Sharpe of 0.88 on unseen 1995 to 2004 data, then decayed after 2016.',r:'sp500-alpha-research',v:'turnover',k:'blue'},
+ {c:'Research',fig:'679,445',fl:'order book events across five NASDAQ stocks',t:'The next mid-price move',p:'A birth and death model of the best bid and ask queues gives a zero-parameter arctangent law for the next move. It explains 10.6% and 12.2% of the variance where its assumptions hold. Two more flexible versions did worse out of sample.',r:'lob-arctangent-law',v:'queues',k:''},
+ {c:'Research',fig:'10%',fl:'worst error recovering noise-free variance, across all five stocks',t:'Microstructure noise in realised volatility',p:'Derived the bias that microstructure noise adds to realised variance and corrected for it. Showed why Roll\'s spread estimator fails when trade signs persist, and fixed it.',r:'lob-microstructure-noise',v:'signature',k:'paper'},
+ {c:'Systems',fig:'6 ns',fl:'median add at depth 50,000, where the simple design took 33 µs',t:'Order book and matching engine',p:'Header-only C++20, no heap allocation on the order path. Price levels indexed by tick and a two-level bitmap make add, cancel and best-price lookup O(1) at any depth, checked against a slow reference model.',r:'trade-execution-engine',v:'bitmap',k:'blue'},
+ {c:'Systems',fig:'3.23 ms',fl:'honest p99, where a naive benchmark reports 39 µs',t:'Benchmarking platform for trading engines',p:'With Aftab Naik and Mohit Prajapati. Submitted C++ engines run in Firecracker micro-VMs under an open-loop load generator that corrects for coordinated omission. Finalist at IICPC, top 6 of 1,000+ teams.',r:'IICPC-Summer-Trading-Hackathon-2026',v:'tail',k:''},
+ {c:'Systems',fig:'32.6M',fl:'messages a second between threads, 30.7 ns median',t:'Lock-free ring buffer',p:'Single producer, single consumer. Acquire and release atomics with no mutex, head and tail on separate cache lines, capacity checked at compile time, and a million-message threaded correctness test.',r:'ring-buffer',v:'ring',k:'paper'},
+ {c:'Systems',fig:'7x',fl:'lower worst-case latency than new and delete',t:'Object pool and arena allocator',p:'Standard allocation has a fine p99 and a terrible maximum. A freelist pool and a bump-pointer arena, pre-touched at startup, keep the hot path away from malloc and page faults.',r:'memory-allocators',v:'blocks',k:'blue'}
+];
+$('#track').insertAdjacentHTML('beforeend',work.map(w=>`<article class="pn ${w.k}"><div class="body"><div class="cat"><i></i>${esc(w.c)}</div><div class="fig" data-n>${esc(w.fig)}</div><div class="figl">${esc(w.fl)}</div><h3>${esc(w.t)}</h3><p>${esc(w.p)}</p><a class="go" href="${gh(w.r)}">Code on GitHub <span aria-hidden="true">&#8599;</span></a></div><div class="viz" aria-hidden="true">${V[w.v]()}</div></article>`).join(''));
+
+/* overfit bars */
+const of=[{t:'Best in-sample blend: momentum plus 5-day reversal',a:1.14,b:.09,bad:1},{t:'12-1 momentum on its own',a:.56,b:.46,bad:0}];
+$('#of').innerHTML=of.map(x=>`<div><h3>${esc(x.t)}</h3><div class="br"><span>In-sample</span><div><i data-w="${x.a/1.2*100}" style="width:${x.a/1.2*100}%">${x.a.toFixed(2)}</i></div></div><div class="br"><span>Held out</span><div><i class="${x.bad?'bad':'ok'}" data-w="${x.b/1.2*100}" style="width:${x.b/1.2*100}%">${x.b.toFixed(2)}</i></div></div></div>`).join('')+'<small>Net Sharpe ratio after costs. In-sample 2016 to 2021, held out 2022 to 2026.</small>';
+
+/* ruler */
+$('#ruler').insertAdjacentHTML('afterbegin',[0,.5,1,1.5,1.8].map(m=>`<div class="tk" style="left:${m/1.8*100}%"><span>${m===0?'0':m+' m'}</span></div>`).join(''));
+
+/* experience */
+const xr=[
+ {h:'Oxford',w:'University of Oxford, research intern, Dec 2026 to now',p:'Programming language theory and formal verification: dependent linear type theory for cost-aware logical frameworks.'},
+ {h:'Harvard',w:'Harvard University, research intern, Jun to Sep 2026',p:'HPC on celeri, an open-source earthquake and fault modelling library, with Prof. Brendan Meade and Prof. L. Mahadevan. Found the memory bottleneck in elastic operator assembly; my row-batching fix was adopted.'},
+ {h:'IIT Kharagpur',w:'Undergraduate researcher, Dec 2026 to now',p:'With Prof. M. K. Panigrahi: a LAMMPS molecular dynamics baseline for NaCl brines, density within 1% of experiment, as a reference for machine-learned potentials.'},
+ {h:'Akiyam',w:'Akiyam Solutions, C++ developer intern, Oct to Nov 2026',p:'C++ for Unreal Engine simulation and training systems at an early-stage startup, under NDA.'},
+ {h:'Indiana',w:'Indiana University Bloomington, AI research intern, May to Jun 2026',p:'In Prof. Da Yan\'s GeoAI group: wildfire video segmentation for disaster monitoring with SAM2 mask propagation.'}
+];
+$('#xr').innerHTML=xr.map(x=>`<div class="xr"><div><h3>${esc(x.h)}</h3><div class="w">${esc(x.w)}</div></div><p>${esc(x.p)}</p></div>`).join('');
+
+/* clocks */
+const tick=()=>{const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}).format(new Date());$('#clk').textContent='Kharagpur '+t+' IST';$('#clk2').textContent='Local time in Kharagpur: '+t;};
+tick();setInterval(tick,20000);
+
+/* copy */
+$('#copy').addEventListener('click',e=>{const b=e.currentTarget;navigator.clipboard?.writeText('manishpaul.24@kgpian.iitkgp.ac.in').then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy email',1800)}).catch(()=>{b.textContent='Select the address above'})});
+
+/* cursor and magnets */
+const cur=$('#cur');
+if(matchMedia('(pointer:fine)').matches&&!still){
+ let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy;
+ addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+ const lp=()=>{cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(lp)};lp();
+ document.addEventListener('pointerover',e=>{cur.classList.toggle('big',!!e.target.closest('a,button'))});
+ $$('.mag').forEach(m=>{m.addEventListener('pointermove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});m.addEventListener('pointerleave',()=>m.style.transform='')});
+}
+
+/* WebGL order book landscape */
+const cv=$('#gl');
+if(window.THREE){
+ const T=THREE,COLS=150,ROWS=96,DX=.16,DZ=.17;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ const S=new T.Scene(),C=new T.PerspectiveCamera(42,1,.1,100);
+ const n=COLS*ROWS,pos=new Float32Array(n*3),hh=new Float32Array(n),sd=new Float32Array(n);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const i=r*COLS+c;pos[i*3]=(c-COLS/2)*DX;pos[i*3+1]=0;pos[i*3+2]=-r*DZ;}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
+ const aH=new T.BufferAttribute(hh,1),aS=new T.BufferAttribute(sd,1);geo.setAttribute('aH',aH);geo.setAttribute('aS',aS);
+ const U={uShift:{value:0},uPix:{value:R.getPixelRatio()},uRows:{value:ROWS*DZ}};
+ const mat=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+  vertexShader:`attribute float aH;attribute float aS;uniform float uShift,uPix,uRows;varying float vA;varying float vS;varying float vH;
+  void main(){vec3 p=position;p.z+=uShift;p.y=aH*2.6;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+  gl_PointSize=(1.6+aH*5.5)*uPix*(9./-mv.z);float far=clamp(-p.z/uRows,0.,1.);vA=(1.-far)*(.25+aH*.95);vS=aS;vH=aH;}`,
+  fragmentShader:`varying float vA;varying float vS;varying float vH;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
+  vec3 bid=mix(vec3(.62,.68,1.),vec3(1.),vH);vec3 ask=mix(vec3(1.,.33,.2),vec3(1.,.78,.66),vH*.6);vec3 col=vS>.5?ask:bid;
+  gl_FragColor=vec4(col,vA*smoothstep(.5,.15,d));}`});
+ S.add(new T.Points(geo,mat));
+ /* mid trace line */
+ const lpos=new Float32Array(ROWS*3),lgeo=new T.BufferGeometry();lgeo.setAttribute('position',new T.BufferAttribute(lpos,3));
+ const line=new T.Line(lgeo,new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));S.add(line);
+ let mid=COLS/2,drift=0,walls=[];const mids=new Float32Array(ROWS).fill(mid);
+ const rowCalc=()=>{
+  drift=drift*.9+(Math.random()-.5)*.5;mid=Math.max(30,Math.min(COLS-30,mid+drift+(Math.random()-.5)*1.4));
+  if(Math.random()<.05)walls.push({p:Math.round(mid+(Math.random()<.5?-1:1)*(6+Math.random()*30)),s:.35+Math.random()*.5,l:40+Math.random()*90});
+  walls=walls.filter(w=>(w.l-=1)>0&&Math.abs(w.p-mid)>1.5);
+  const out=new Float32Array(COLS),side=new Float32Array(COLS),m=Math.round(mid);
+  for(let c=0;c<COLS;c++){const d=Math.abs(c-mid);let h=d<1.2?0:.08+.42*(1-Math.exp(-d/16))+Math.random()*.06;
+   for(const w of walls){const k=Math.exp(-((c-w.p)**2)/3);h+=w.s*k*(Math.min(1,w.l/20));}
+   out[c]=Math.min(1,h);side[c]=c>m?1:0;}
+  return [out,side];
+ };
+ const push=()=>{hh.copyWithin(COLS,0,n-COLS);sd.copyWithin(COLS,0,n-COLS);mids.copyWithin(1,0,ROWS-1);const [o,s]=rowCalc();hh.set(o,0);sd.set(s,0);mids[0]=mid;
+  for(let r=0;r<ROWS;r++){lpos[r*3]=(mids[r]-COLS/2)*DX;lpos[r*3+1]=.02;lpos[r*3+2]=-r*DZ;}
+  aH.needsUpdate=true;aS.needsUpdate=true;lgeo.attributes.position.needsUpdate=true;};
+ for(let i=0;i<ROWS;i++)push();
+ let mx=0,my=0,qx=0,qy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.fov=w<700?58:42;C.updateProjectionMatrix();};
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ let acc=0,last=performance.now(),vis=true,raf=0;
+ const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!still&&!raf)raf=requestAnimationFrame(frame)});io.observe(cv);
+ const STEP=70;
+ function frame(t){raf=0;if(!vis)return;const dt=Math.min(100,t-last);last=t;acc+=dt;while(acc>STEP){acc-=STEP;push();}
+  U.uShift.value=acc/STEP*DZ;line.position.z=U.uShift.value;
+  qx+=(mx-qx)*.05;qy+=(my-qy)*.05;C.position.set(qx*5,3.4-qy*1.6,6.2);C.lookAt(qx*1.2,.3,-6.5);
+  R.render(S,C);raf=requestAnimationFrame(frame);}
+ C.position.set(0,3.4,6.2);C.lookAt(0,.3,-6.5);R.render(S,C);
+ if(!still)raf=requestAnimationFrame(frame);
+}
+
+/* fit name lines to width */
+const fit=()=>{const nm=$('#name'),w=nm.clientWidth;$$('#name .ln').forEach(l=>{l.style.fontSize='100px';const sw=l.offsetWidth;l.style.fontSize=Math.min(100*w/sw*.99,innerHeight*.3)+'px'});};
+$$('#name .ln').forEach(l=>{l.innerHTML=[...l.textContent].map(ch=>`<span class="ch">${esc(ch)}</span>`).join('')});
+fit();document.fonts?.ready.then(fit);addEventListener('resize',fit);
+
+/* counters */
+const countUp=el=>{const raw=el.textContent,m=raw.match(/[\d,.]+/);if(!m||!G)return;const str=m[0],dec=(str.split('.')[1]||'').length,val=parseFloat(str.replace(/,/g,'')),comma=str.includes(',');
+ const o={v:0};G.to(o,{v:val,duration:1.6,ease:'power3.out',onUpdate:()=>{let s=o.v.toFixed(dec);if(comma)s=Number(s).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});el.textContent=raw.replace(str,s)}})};
+
+/* preloader, then motion */
+const pre=$('#pre'),pn=$('#pren');
+const intro=()=>{
+ if(!G){pre.style.display='none';return;}
+ G.to(pre,{yPercent:-100,duration:.9,ease:'expo.inOut',onComplete:()=>pre.style.display='none'});
+ G.from('#name .ch',{yPercent:110,duration:1.2,ease:'expo.out',stagger:.045,delay:.35});
+ G.from('#top .meta p,#top .cap',{y:24,opacity:0,duration:1,ease:'power3.out',stagger:.1,delay:.7});
+};
+if(still||!G){pre.style.display='none';}
+else{const o={v:0};G.to(o,{v:100,duration:1.3,ease:'power2.inOut',onUpdate:()=>pn.textContent=String(Math.round(o.v)).padStart(3,'0'),onComplete:intro});}
+
+if(G&&ST&&!still){
+ /* smooth scroll */
+ let lenis=null;
+ if(window.Lenis){try{lenis=new Lenis({lerp:.1});lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0);}catch(e){lenis=null}}
+ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();lenis?lenis.scrollTo(t,{offset:0}):t.scrollIntoView({behavior:'smooth'});}));
+
+ /* manifesto word scrub */
+ const mf=$('#manifesto');
+ const wrapWords=node=>{[...node.childNodes].forEach(ch=>{if(ch.nodeType===3){const f=document.createDocumentFragment();ch.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.append(p);else{const s=document.createElement('span');s.className='w';s.textContent=p;f.append(s);}});ch.replaceWith(f);}else wrapWords(ch);});};
+ wrapWords(mf);
+ G.fromTo('#manifesto .w',{opacity:.16},{opacity:1,stagger:.05,ease:'none',scrollTrigger:{trigger:mf,start:'top 80%',end:'bottom 45%',scrub:true}});
+
+ /* counters on enter */
+ $$('[data-n]').forEach(el=>ST.create({trigger:el,start:'top 88%',once:true,onEnter:()=>countUp(el)}));
+
+ /* hero parallax out */
+ G.to('#name',{yPercent:-28,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});
+
+ /* horizontal work gallery on wide screens */
+ const mm=G.matchMedia();
+ mm.add('(min-width: 900px)',()=>{
+  const sec=$('#work'),tr=$('#track');sec.classList.add('h');
+  const dist=()=>tr.scrollWidth-innerWidth;
+  const tw=G.to(tr,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec,pin:true,scrub:1,start:'top top',end:()=>'+='+dist(),invalidateOnRefresh:true}});
+  $$('#track .viz').forEach(v=>G.from(v,{scale:.6,rotate:-8,opacity:0,ease:'power2.out',scrollTrigger:{trigger:v.closest('.pn'),containerAnimation:tw,start:'left 85%',end:'left 35%',scrub:true}}));
+  return ()=>{sec.classList.remove('h');G.set(tr,{x:0});};
+ });
+ mm.add('(max-width: 899px)',()=>{$$('#track .viz').forEach(v=>G.from(v,{y:40,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:v,start:'top 90%'}}));});
+
+ /* overfit bars grow */
+ $$('#of i').forEach(i=>G.fromTo(i,{width:'0%'},{width:i.dataset.w+'%',ease:'power2.out',scrollTrigger:{trigger:i,start:'top 92%',end:'top 55%',scrub:true}}));
+ G.fromTo('.cb i:not(.n)',{width:'1.2%'},{width:'100%',ease:'power2.inOut',scrollTrigger:{trigger:'.cmp',start:'top 75%',end:'top 30%',scrub:true}});
+
+ /* big type rises */
+ $$('#lab h2,#exp h2,#contact h2,#hon b,.xr h3').forEach(h=>G.from(h,{yPercent:40,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 92%'}}));
+ G.to('.out',{xPercent:-18,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'bottom bottom',scrub:true}});
+ addEventListener('load',()=>ST.refresh());
+}
+}
+</script>
+</body>
+</html>
