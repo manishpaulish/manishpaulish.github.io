@@ -252,6 +252,7 @@ nav .clk{font-size:14px;opacity:.8;white-space:nowrap}
 
 <style>
 #contact{background:#000;color:#fff;overflow:hidden}
+#name .ln{padding-right:.12em}
 #contact h2{font-size:clamp(40px,6.4vw,108px);max-width:12em}
 #contact p{font-size:clamp(18px,1.6vw,22px);color:var(--sky);max-width:30em;margin:26px 0 0}
 #contact .mail{display:inline-block;margin-top:clamp(30px,4vw,56px);font:300 clamp(22px,3.6vw,58px)/1.1 var(--disp);text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(var(--coral),var(--coral)) 0 100%/0 4px no-repeat;transition:background-size .4s}
@@ -432,10 +433,10 @@ const scramble=el=>{if(el.__run)return;el.__run=1;const txt=el.dataset.t||(el.da
 if(!still){$$('nav .l a,.sc,#snd span,.btns a,.btns button').forEach(el=>{const host=el.closest('a,button')||el;host.addEventListener('pointerenter',()=>scramble(el.matches('.btns button')?el:el));});}
 
 /* letters that breathe with the cursor (variable font) */
-const live=(sel,fillOut)=>{const ch=$$(sel);if(!ch.length)return;let px=-9999,py=-9999,dirty=true;
+const live=(sel,fillOut,mx=500,rad=1.5)=>{const ch=$$(sel);if(!ch.length)return;let px=-9999,py=-9999,dirty=true;
  addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;dirty=true},{passive:true});
  const st=ch.map(()=>({g:200,k:0}));
- const loop=()=>{if(dirty||st.some(o=>o.k>.01)){ch.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.hypot(px-(r.left+r.width/2),py-(r.top+r.height/2));const k=Math.max(0,1-d/(r.height*1.5));const o=st[i];o.k+=(k-o.k)*.16;o.g=200+500*o.k;c.style.fontWeight=o.g.toFixed(0);if(fillOut)c.style.color=`rgba(255,${(90+60*(1-o.k))|0},${(31*(1-o.k)+60*(1-o.k))|0},${(.16+.84*o.k).toFixed(2)})`;});dirty=false;}requestAnimationFrame(loop);};loop();};
+ const loop=()=>{if(dirty||st.some(o=>o.k>.01)){ch.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.hypot(px-(r.left+r.width/2),py-(r.top+r.height/2));const k=Math.max(0,1-d/(r.height*rad));const o=st[i];o.k+=(k-o.k)*.16;o.g=200+mx*o.k;c.style.fontWeight=o.g.toFixed(0);if(fillOut)c.style.color=`rgba(255,${(90+60*(1-o.k))|0},${(31*(1-o.k)+60*(1-o.k))|0},${(.16+.84*o.k).toFixed(2)})`;});dirty=false;}requestAnimationFrame(loop);};loop();};
 
 /* ASCII field: everything is information */
 const asc=$('#ascii');
@@ -447,12 +448,12 @@ if(asc){const cx=asc.getContext('2d');const CH=' .,:;-=+*%#@';const cs=13;let aw
  const la=()=>{if(aon&&(++fr%2===0)){at+=.05;dA();}requestAnimationFrame(la);};rs();dA();if(!still)la();}
 
 /* fit name lines to width */
-const fitOut=()=>{const o=document.querySelector('.out');if(!o)return;o.style.fontSize='100px';const w=o.parentElement.clientWidth;o.style.fontSize=(100*w/o.offsetWidth*.995)+'px';};
+const fitOut=()=>{const o=document.querySelector('.out');if(!o)return;o.style.fontSize='100px';const w=o.parentElement.clientWidth;o.style.fontSize=(100*w/o.offsetWidth*.9)+'px';};
 const fit=()=>{fitOut();const nm=$('#name'),w=nm.clientWidth;$$('#name .ln').forEach(l=>{l.style.fontSize='100px';const sw=l.offsetWidth;l.style.fontSize=Math.min(100*w/sw*.99,innerHeight*.3)+'px'});};
 $$('#name .ln').forEach(l=>{l.innerHTML=[...l.textContent].map(ch=>`<span class="ch">${esc(ch)}</span>`).join('')});
 fit();document.fonts?.ready.then(fit);addEventListener('resize',fit);
 const out=$('.out');out.innerHTML=[...out.textContent].map(ch=>ch===' '?' ':`<span class="ch" style="display:inline-block">${esc(ch)}</span>`).join('');
-if(matchMedia('(pointer:fine)').matches&&!still){live('#name .ch');live('.out .ch',true);}
+if(matchMedia('(pointer:fine)').matches&&!still){live('#name .ch',false,420,1.1);live('.out .ch',true,260,.9);}
 
 /* counters */
 const countUp=el=>{const raw=el.textContent,m=raw.match(/[\d,.]+/);if(!m||!G)return;const str=m[0],dec=(str.split('.')[1]||'').length,val=parseFloat(str.replace(/,/g,'')),comma=str.includes(',');
