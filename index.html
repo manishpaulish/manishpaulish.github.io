@@ -507,7 +507,7 @@ if(G&&ST&&!still){
  $$('#lab h2,#exp h2,#contact h2,#hon b,.xr h3').forEach(h=>G.from(h,{yPercent:40,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 92%'}}));
  
  /* nav colour follows what is under it */
- const parts=$$('nav .logo,nav .l a,nav .clk,#snd');const tone=()=>{parts.forEach(n=>{const r=n.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const host=el?.closest('[data-tone],.pn.paper,#lab,#exp,#hon');n.classList.toggle('ink',!!host&&host.dataset.tone!=='dark');});};
+ const parts=$$('nav .logo,nav .l a,nav .clk,#snd');const tone=()=>{parts.forEach(n=>{const r=n.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const host=el?.closest('[data-tone],.pn.paper,#lab,#exp,#hon,.mq');n.classList.toggle('ink',!!host&&host.dataset.tone!=='dark');});};
  ST.create({start:0,end:'max',onUpdate:tone});tone();
  /* skew big type with scroll speed */
  ST.create({start:0,end:'max',onUpdate:self=>{const v=G.utils.clamp(-10,10,self.getVelocity()/-300);G.set('.mq',{skewY:v*.35});G.to('.mq',{skewY:0,duration:.7,ease:'power3.out',overwrite:'auto',delay:.06});}});
