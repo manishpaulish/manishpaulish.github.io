@@ -42,7 +42,7 @@ a{color:inherit}::selection{background:var(--coral);color:#fff}
 
 <style>
 nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:22px;padding:16px max(5vw,18px);color:#fff;pointer-events:none;transition:color .35s}
-nav a,nav button{pointer-events:auto}nav.ink{color:var(--ink)}
+nav a,nav button{pointer-events:auto}nav .ink{color:#000;transition:color .3s}
 #snd{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font:500 14px "Jost",system-ui,sans-serif;cursor:pointer}
 #snd i{display:flex;gap:2px;align-items:flex-end;height:12px}#snd i b{width:2px;background:currentColor;height:3px}
 #snd.on i b{animation:eq .8s ease-in-out infinite}#snd.on i b:nth-child(2){animation-delay:.2s}#snd.on i b:nth-child(3){animation-delay:.4s}
@@ -506,7 +506,7 @@ if(G&&ST&&!still){
  $$('#lab h2,#exp h2,#contact h2,#hon b,.xr h3').forEach(h=>G.from(h,{yPercent:40,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 92%'}}));
  
  /* nav colour follows what is under it */
- const nav=$('nav');const tone=()=>{const el=document.elementFromPoint(innerWidth/2,38);const host=el?.closest('[data-tone],.pn.paper,#lab,#exp,#hon');nav.classList.toggle('ink',!!host&&host.dataset.tone!=='dark');};
+ const parts=$$('nav .logo,nav .l a,nav .clk,#snd');const tone=()=>{parts.forEach(n=>{const r=n.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const host=el?.closest('[data-tone],.pn.paper,#lab,#exp,#hon');n.classList.toggle('ink',!!host&&host.dataset.tone!=='dark');});};
  ST.create({start:0,end:'max',onUpdate:tone});tone();
  /* skew big type with scroll speed */
  ST.create({start:0,end:'max',onUpdate:self=>{const v=G.utils.clamp(-10,10,self.getVelocity()/-300);G.set('.mq',{skewY:v*.35});G.to('.mq',{skewY:0,duration:.7,ease:'power3.out',overwrite:'auto',delay:.06});}});
